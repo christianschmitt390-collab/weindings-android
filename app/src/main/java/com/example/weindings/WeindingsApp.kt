@@ -17,7 +17,7 @@ fun WeindingsApp(
     if (isLoggedIn.value) {
         MainApp(
             onLogout = {
-                tokenManager.clearToken()
+                tokenManager.clearAllSessionData()
                 isLoggedIn.value = false
             }
         )
