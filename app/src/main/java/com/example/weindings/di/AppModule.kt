@@ -2,6 +2,7 @@ package com.example.weindings.di
 
 import com.example.weindings.data.remote.AuthApi
 import com.example.weindings.data.remote.AuthInterceptor
+import com.example.weindings.data.remote.WineApi
 import com.squareup.moshi.Moshi
 import dagger.Module
 import dagger.Provides
@@ -48,4 +49,8 @@ object AppModule {
     @Provides
     @Singleton
     fun provideAuthApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideWineApi(retrofit: Retrofit): WineApi = retrofit.create(WineApi::class.java)
 }
