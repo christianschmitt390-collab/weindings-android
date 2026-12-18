@@ -38,6 +38,12 @@ class TokenManager @Inject constructor(
             .apply()
     }
 
+    fun clearAllSessionData() {
+        sharedPreferences.edit()
+            .clear()
+            .apply()
+    }
+
     fun isLoggedIn(): Boolean = getToken() != null
 
     companion object {

@@ -58,6 +58,10 @@ class AuthRepository @Inject constructor(
         }
     }
 
+    fun logout() {
+        tokenManager.clearAllSessionData()
+    }
+
     fun isLoggedIn(): Boolean = tokenManager.isLoggedIn()
 
     private fun parseErrorMessage(errorBody: String?, code: Int): String {
