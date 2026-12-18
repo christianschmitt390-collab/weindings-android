@@ -19,7 +19,7 @@ sealed class AuthUiState {
     data class Error(val message: String) : AuthUiState()
 }
 
-data class RegisterFormState(
+data class AuthFormState(
     val email: String = "",
     val password: String = "",
     val emailError: String? = null,
@@ -35,8 +35,8 @@ class AuthViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<AuthUiState>(AuthUiState.Idle)
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
-    private val _formState = MutableStateFlow(RegisterFormState())
-    val formState: StateFlow<RegisterFormState> = _formState.asStateFlow()
+    private val _formState = MutableStateFlow(AuthFormState())
+    val formState: StateFlow<AuthFormState> = _formState.asStateFlow()
 
     fun onEmailChanged(email: String) {
         _formState.update { it.copy(email = email) }
@@ -56,6 +56,20 @@ class AuthViewModel @Inject constructor(
 
         viewModelScope.launch {
             when (val result = authRepository.register(currentState.email, currentState.password)) {
+                is AuthResult.Success -> _uiState.value = AuthUiState.Success
+                is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.message)
+            }
+        }
+    }
+
+    fun login() {
+        val currentState = _formState.value
+        if (!currentState.isFormValid) return
+
+        _uiState.value = AuthUiState.Loading
+
+        viewModelScope.launch {
+            when (val result = authRepository.login(currentState.email, currentState.password)) {
                 is AuthResult.Success -> _uiState.value = AuthUiState.Success
                 is AuthResult.Error -> _uiState.value = AuthUiState.Error(result.message)
             }

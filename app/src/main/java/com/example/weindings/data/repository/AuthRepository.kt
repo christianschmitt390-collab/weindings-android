@@ -2,6 +2,7 @@ package com.example.weindings.data.repository
 
 import com.example.weindings.data.local.TokenManager
 import com.example.weindings.data.remote.AuthApi
+import com.example.weindings.data.remote.LoginRequest
 import com.example.weindings.data.remote.RegisterRequest
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,6 +38,26 @@ class AuthRepository @Inject constructor(
         }
     }
 
+    suspend fun login(email: String, password: String): AuthResult<Unit> {
+        return try {
+            val response = authApi.login(LoginRequest(email, password))
+            if (response.isSuccessful) {
+                val body = response.body()
+                if (body?.token != null) {
+                    tokenManager.saveToken(body.token)
+                    AuthResult.Success(Unit)
+                } else {
+                    AuthResult.Error("Ungültige Antwort vom Server")
+                }
+            } else {
+                val errorBody = response.errorBody()?.string()
+                AuthResult.Error(parseLoginErrorMessage(errorBody, response.code()))
+            }
+        } catch (e: Exception) {
+            AuthResult.Error(e.message ?: "Ein unbekannter Fehler ist aufgetreten")
+        }
+    }
+
     fun isLoggedIn(): Boolean = tokenManager.isLoggedIn()
 
     private fun parseErrorMessage(errorBody: String?, code: Int): String {
@@ -45,6 +66,15 @@ class AuthRepository @Inject constructor(
             400 -> "Ungültige Eingaben"
             500 -> "Serverfehler – bitte später erneut versuchen"
             else -> errorBody ?: "Fehler bei der Registrierung"
+        }
+    }
+
+    private fun parseLoginErrorMessage(errorBody: String?, code: Int): String {
+        return when (code) {
+            401 -> "E-Mail oder Passwort ist falsch"
+            400 -> "Ungültige Eingaben"
+            500 -> "Serverfehler – bitte später erneut versuchen"
+            else -> errorBody ?: "Fehler bei der Anmeldung"
         }
     }
 }

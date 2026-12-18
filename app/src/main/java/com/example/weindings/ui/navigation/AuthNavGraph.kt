@@ -19,19 +19,20 @@ fun AuthNavGraph(
 ) {
     NavHost(
         navController = navController,
-        startDestination = AuthDestinations.REGISTER
+        startDestination = AuthDestinations.LOGIN
     ) {
+        composable(AuthDestinations.LOGIN) {
+            LoginScreen(
+                onLoginSuccess = onAuthSuccess,
+                onNavigateToRegister = {
+                    navController.navigate(AuthDestinations.REGISTER)
+                }
+            )
+        }
         composable(AuthDestinations.REGISTER) {
             RegisterScreen(
                 onRegisterSuccess = onAuthSuccess,
                 onNavigateToLogin = {
-                    navController.navigate(AuthDestinations.LOGIN)
-                }
-            )
-        }
-        composable(AuthDestinations.LOGIN) {
-            LoginScreen(
-                onNavigateToRegister = {
                     navController.popBackStack()
                 }
             )
