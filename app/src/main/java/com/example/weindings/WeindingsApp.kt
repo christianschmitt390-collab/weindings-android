@@ -1,33 +1,31 @@
 package com.example.weindings
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.navigation.compose.rememberNavController
-import com.example.weindings.ui.navigation.BottomNavBar
-import com.example.weindings.ui.navigation.Screen
-import com.example.weindings.ui.screens.DiscoverScreen
-import com.example.weindings.ui.screens.FavoritesScreen
-import com.example.weindings.ui.screens.ProfileScreen
+import com.example.weindings.data.local.TokenManager
+import com.example.weindings.ui.navigation.AuthNavGraph
+import com.example.weindings.ui.navigation.MainApp
 
 @Composable
-fun WeindingsApp() {
-    val navController = rememberNavController()
+fun WeindingsApp(
+    tokenManager: TokenManager
+) {
+    var isLoggedIn = remember { mutableStateOf(tokenManager.isLoggedIn()) }
 
-    Scaffold(
-        bottomBar = { BottomNavBar(navController) }
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = Screen.Discover.route,
-            modifier = Modifier.padding(innerPadding)
-        ) {
-            composable(Screen.Discover.route) { DiscoverScreen() }
-            composable(Screen.Favorites.route) { FavoritesScreen() }
-            composable(Screen.Profile.route) { ProfileScreen() }
-        }
+    if (isLoggedIn.value) {
+        MainApp(
+            onLogout = {
+                tokenManager.clearToken()
+                isLoggedIn.value = false
+            }
+        )
+    } else {
+        val authNavController = rememberNavController()
+        AuthNavGraph(
+            navController = authNavController,
+            onAuthSuccess = { isLoggedIn.value = true }
+        )
     }
 }
